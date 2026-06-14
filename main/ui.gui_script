@@ -1,0 +1,68 @@
+-- Orchestrator: boots the Rastar service, builds the persistent animated
+-- background, and routes input / update / messages to the active screen.
+local ui             = require "modules.ui"
+local theme          = require "modules.theme"
+local screen         = require "modules.screen"
+local rastar_service = require "modules.rastar_service"
+
+-- Force-bundle every screen module. Defold only includes Lua modules reached by
+-- a STATIC require; screen.lua loads them dynamically by name, so without this
+-- they would be missing at runtime. modules.screen is fully loaded above before
+-- these run, so the screens' top-level `require "modules.screen"` does not cycle.
+require "screens.splash"
+require "screens.login"
+require "screens.hub"
+require "screens.matchmaking"
+require "screens.game"
+require "screens.result"
+require "screens.leaderboard"
+require "screens.shop"
+require "screens.profile"
+require "screens.tasks"
+require "screens.social"
+
+local function build_background()
+	local bg = ui.box({ x = ui.W / 2, y = ui.H / 2, w = ui.W, h = ui.H, color = theme.color.bg })
+	gui.set_layer(bg, "bg")
+
+	local g1 = ui.box({ x = ui.W * 0.18, y = ui.H * 0.82, w = 560, h = 560,
+		color = theme.color.accent, texture = theme.img.glow, alpha = 0.22 })
+	gui.set_layer(g1, "bg")
+	local g2 = ui.box({ x = ui.W * 0.86, y = ui.H * 0.12, w = 640, h = 640,
+		color = theme.color.violet, texture = theme.img.glow, alpha = 0.20 })
+	gui.set_layer(g2, "bg")
+	local g3 = ui.box({ x = ui.W * 0.6, y = ui.H * 0.55, w = 420, h = 420,
+		color = theme.color.accent2, texture = theme.img.glow, alpha = 0.12 })
+	gui.set_layer(g3, "bg")
+
+	gui.animate(g1, gui.PROP_POSITION, vmath.vector3(ui.W * 0.30, ui.H * 0.66, 0),
+		gui.EASING_INOUTSINE, 6.0, 0, nil, gui.PLAYBACK_LOOP_PINGPONG)
+	gui.animate(g2, gui.PROP_POSITION, vmath.vector3(ui.W * 0.70, ui.H * 0.28, 0),
+		gui.EASING_INOUTSINE, 7.5, 0, nil, gui.PLAYBACK_LOOP_PINGPONG)
+	gui.animate(g3, gui.PROP_POSITION, vmath.vector3(ui.W * 0.42, ui.H * 0.42, 0),
+		gui.EASING_INOUTSINE, 9.0, 0, nil, gui.PLAYBACK_LOOP_PINGPONG)
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	ui.init()
+	build_background()
+	rastar_service.init()
+	screen.show("splash")
+end
+
+function final(self)
+	msg.post(".", "release_input_focus")
+end
+
+function update(self, dt)
+	screen.update(dt)
+end
+
+function on_input(self, action_id, action)
+	return screen.on_input(action_id, action)
+end
+
+function on_message(self, message_id, message, sender)
+	screen.on_message(message_id, message, sender)
+end

@@ -1,0 +1,54 @@
+name: Build Quiz Online
+
+# Builds the Defold client in the cloud (GitHub-hosted runners can reach
+# build.defold.com, so this sidesteps any local network block on the native
+# extension build). Produces ready-to-run HTML5 and Windows bundles as artifacts.
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+env:
+  DEFOLD_VERSION: "1.12.4"
+  DEFOLD_SHA: "402218d5544666871f07ecdfa21032a7fb59413f"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ js-web, x86_64-win32 ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download bob ${{ env.DEFOLD_VERSION }}
+        run: |
+          set -e
+          curl -L -f -o bob.jar \
+            "https://github.com/defold/defold/releases/download/${DEFOLD_VERSION}/bob.jar" \
+          || curl -L -f -o bob.jar \
+            "https://d.defold.com/archive/${DEFOLD_SHA}/bob/bob.jar"
+          java -jar bob.jar --version
+
+      - name: Resolve · build · bundle (${{ matrix.platform }})
+        run: |
+          java -jar bob.jar resolve
+          java -jar bob.jar \
+            --platform ${{ matrix.platform }} \
+            --archive \
+            --variant debug \
+            --bundle-output dist/${{ matrix.platform }} \
+            build bundle
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quiz-online-${{ matrix.platform }}
+          path: dist/${{ matrix.platform }}
+          if-no-files-found: error

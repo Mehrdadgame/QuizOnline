@@ -1,0 +1,33 @@
+script: "/main/ui.gui_script"
+fonts {
+  name: "ui_xl"
+  font: "/assets/fonts/vazir_xl.font"
+}
+fonts {
+  name: "ui_lg"
+  font: "/assets/fonts/vazir_lg.font"
+}
+fonts {
+  name: "ui_md"
+  font: "/assets/fonts/vazir_md.font"
+}
+fonts {
+  name: "ui_sm"
+  font: "/assets/fonts/vazir_sm.font"
+}
+textures {
+  name: "ui"
+  texture: "/assets/ui.atlas"
+}
+material: "/builtins/materials/gui.material"
+adjust_reference: ADJUST_REFERENCE_PARENT
+max_nodes: 2048
+layers {
+  name: "bg"
+}
+layers {
+  name: "ui"
+}
+layers {
+  name: "overlay"
+}
